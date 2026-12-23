@@ -49,6 +49,11 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: ${{ github.repository_owner }}/orbit-auth
+          path: orbit-auth
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           repository: ${{ github.repository_owner }}/orbit-cache
           path: orbit-cache
           persist-credentials: false
@@ -73,7 +78,7 @@ jobs:
       - name: Install package and its local Orbit dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ../orbit-auth-oauth2 -e ../orbit-cache -e ../orbit-core -e ../orbit-lock -e ../orbit-resilience -e '.[dev,oauth2,lock]' build
+          python -m pip install -e ../orbit-auth -e ../orbit-auth-oauth2 -e ../orbit-cache -e ../orbit-core -e ../orbit-lock -e ../orbit-resilience -e '.[dev,oauth2,lock]' build
       - name: Run tests
         run: python -m pytest -q
       - name: Check lint and formatting

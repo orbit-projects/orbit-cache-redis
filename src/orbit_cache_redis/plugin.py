@@ -64,8 +64,8 @@ class RedisCachePlugin(Plugin):
     async def _check_connection(self, _: Mapping[str, object]) -> ControlResult:
         """Run Redis PING through the adapter's bounded command lifecycle."""
         if not await self.cache.ping():
-            return ControlResult("Redis did not confirm PING.", succeeded=False)
-        return ControlResult("Redis is reachable.")
+            return ControlResult(summary="Redis did not confirm PING.", succeeded=False)
+        return ControlResult(summary="Redis is reachable.")
 
 
 __all__ = ["RedisCachePlugin"]
