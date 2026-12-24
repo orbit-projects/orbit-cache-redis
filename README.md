@@ -6,23 +6,25 @@ Core; the optional `RedisCachePlugin` integrates the adapter with Core's applica
 
 ## Installation
 
-Install the capability and Redis adapter for direct use:
+From the Orbit workspace root, install the capability and Redis adapter for direct use:
 
 ```bash
-python -m pip install orbit-cache orbit-cache-redis
+python -m pip install -e ./orbit-cache -e ./orbit-cache-redis
 ```
 
 For Core lifecycle management, install the optional extra:
 
 ```bash
-python -m pip install 'orbit-cache-redis[core]'
+python -m pip install -e ./orbit-core -e ./orbit-cache -e './orbit-cache-redis[core]'
 ```
 
 OAuth2 transaction persistence is a separate optional integration. Install `orbit-auth-oauth2` and the
 Redis extra only in applications that use that capability:
 
 ```bash
-python -m pip install 'orbit-cache-redis[oauth2]'
+python -m pip install \
+  -e ./orbit-core -e ./orbit-auth -e ./orbit-auth-oauth2 \
+  -e ./orbit-cache -e './orbit-cache-redis[oauth2]'
 ```
 
 The adapter currently supports Python 3.11–3.14 and is alpha; its public API is not stable.
