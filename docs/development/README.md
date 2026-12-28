@@ -22,10 +22,8 @@ The default test suite skips the Redis lock and OAuth adapter modules when their
 
 ## Contribution expectations
 
-The current local quality matrix passes on CPython 3.11, 3.12, 3.13, and 3.14. Redis and its lock
-and OAuth capability adapters were installed together; unit tests use fake clients and the opt-in
-live Redis test was skipped with `ORBIT_REDIS_URL` unset. Ruff lint and format checks, strict mypy,
-and wheel/sdist builds pass on each interpreter. The run covered no hosted CI or live Redis service.
+Unit tests use fake clients for Redis operations. They do not establish behavior against a live
+Redis service, its network failure modes, or production deployment configuration.
 
 Add focused regression coverage for behavior changes. Update the README and relevant guide when a contract, configuration option, security property, lifecycle rule, or operational assumption changes. Report the exact versions and services exercised; local checks do not imply hosted CI or release validation.
 
