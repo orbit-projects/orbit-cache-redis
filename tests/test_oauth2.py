@@ -121,13 +121,18 @@ class Provider:
         return OAuthTokenResponse(access_token="access-token", expires_in=60)
 
 
-def make_transaction(*, state: str = STATE, expires_at: float | None = None) -> OAuthTransaction:
+def make_transaction(
+    *,
+    state: str = STATE,
+    expires_at: float | None = None,
+    session_binding_hash: bytes = SESSION_HASH,
+) -> OAuthTransaction:
     return OAuthTransaction(
         client_id="client-id",
         redirect_uri="https://app.example/callback",
         authorization_endpoint="https://id.example/authorize",
         state=state,
-        session_binding_hash=SESSION_HASH,
+        session_binding_hash=session_binding_hash,
         nonce=None,
         code_verifier="v" * 43,
         provider_issuer="https://id.example",
@@ -288,8 +293,7 @@ async def test_live_redis_oauth_transaction_is_browser_bound_and_single_use() ->
     other_binding = hashlib.sha256(token_urlsafe(32).encode("ascii")).digest()
     key = hashlib.sha256(state.encode("ascii")).digest()
     prefix = f"orbit:oauth2:test:{uuid4().hex}"
-    transaction = make_transaction(state=state)
-    transaction = transaction.model_copy(update={"session_binding_hash": expected_binding})
+    transaction = make_transaction(state=state, session_binding_hash=expected_binding)
     store = RedisOAuthTransactionStore.from_url(
         os.environ["ORBIT_TEST_REDIS_URL"], prefix=prefix
     )
