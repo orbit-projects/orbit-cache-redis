@@ -85,5 +85,6 @@ application teardown and report the failure through the application's operationa
 Test the selected Redis version and topology with the application's real ACL, TLS, timeout, memory,
 eviction, persistence, and failover settings. Exercise credential rotation, connection loss,
 cancellation, shutdown during active requests, backup/restore, and (when enabled) stale-lock and
-OAuth transaction replay scenarios. Unit tests with fake clients verify adapter behavior; they do
-not establish interoperability with a live Redis server or production topology.
+OAuth transaction replay scenarios. Opt-in integration tests exercise Redis commands and Lua
+scripts against a live server; they do not establish production topology, failover, or deployment
+behavior.

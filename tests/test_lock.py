@@ -14,6 +14,8 @@
 from __future__ import annotations
 
 import asyncio
+import os
+from uuid import uuid4
 
 import pytest
 
@@ -145,3 +147,32 @@ async def test_close_waits_for_inflight_commands_and_rejects_new_work() -> None:
     await operation
     await closing
     assert client.closed
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(
+    not os.environ.get("ORBIT_TEST_REDIS_URL"), reason="ORBIT_TEST_REDIS_URL is not set"
+)
+async def test_live_redis_lock_uses_atomic_lease_and_increasing_fence() -> None:
+    """Exercise actual Redis scripts for exclusion, release, and fencing order."""
+    provider = RedisLockProvider.from_url(os.environ["ORBIT_TEST_REDIS_URL"])
+    resource = f"integration:{uuid4().hex}"
+    first = None
+    second = None
+    try:
+        first = await provider.try_acquire(resource, ttl_ms=30_000)
+        assert first is not None
+        assert await provider.try_acquire(resource, ttl_ms=30_000) is None
+        first_token = first.fencing_token
+        await first.release()
+        first = None
+
+        second = await provider.try_acquire(resource, ttl_ms=30_000)
+        assert second is not None
+        assert second.fencing_token > first_token
+    finally:
+        if second is not None:
+            await second.release()
+        if first is not None:
+            await first.release()
+        await provider.aclose()
