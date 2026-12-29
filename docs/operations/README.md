@@ -16,13 +16,7 @@ Use the package README's constructor and deployment examples. Store credentials 
 The direct `RedisCache` API works without Core. `RedisCachePlugin` adds Core-owned resource
 registration and shutdown behavior and is available through the `core` extra.
 
-## Distribution
-
-This package is not currently distributed. When distribution is available, install the base adapter
-for direct cache use and add the `[core]`, `[lock]`, `[oauth2]`, or `[resilience]` extra only for the
-integration the application uses.
-
-The adapter currently supports Python 3.11–3.14 and is alpha; its public API is not stable.
+The adapter supports Python 3.11–3.14. Its public API may change before a stable release.
 
 ## Failure and deployment behavior
 
