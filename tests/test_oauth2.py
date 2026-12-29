@@ -294,9 +294,7 @@ async def test_live_redis_oauth_transaction_is_browser_bound_and_single_use() ->
     key = hashlib.sha256(state.encode("ascii")).digest()
     prefix = f"orbit:oauth2:test:{uuid4().hex}"
     transaction = make_transaction(state=state, session_binding_hash=expected_binding)
-    store = RedisOAuthTransactionStore.from_url(
-        os.environ["ORBIT_TEST_REDIS_URL"], prefix=prefix
-    )
+    store = RedisOAuthTransactionStore.from_url(os.environ["ORBIT_TEST_REDIS_URL"], prefix=prefix)
     try:
         await store.put(key, transaction, ttl=30)
         assert await store.take(key, session_binding_hash=other_binding) is None
