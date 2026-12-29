@@ -18,7 +18,7 @@ pip-audit --skip-editable --progress-spinner off
 
 Optional SDKs and live-service tests are described by the package README. Do not run an opt-in live test against a shared or production service unless its own documentation explicitly supports that use.
 
-The default test suite skips the Redis lock and OAuth adapter modules when their separate capability packages are not installed. Add the optional capability dependencies to the development environment to include those modules. The OAuth transaction-store tests include deterministic fake-client cases and an opt-in real Redis server integration enabled by `ORBIT_TEST_REDIS_URL`.
+The default test suite skips the Redis lock and OAuth adapter modules when their separate capability packages are not installed. Add the optional capability dependencies to the development environment to include those modules. Lock and OAuth transaction-store tests include deterministic fake-client cases and opt-in real Redis server integrations enabled by `ORBIT_TEST_REDIS_URL`.
 
 ## Contribution expectations
 
@@ -51,8 +51,8 @@ check borrowed-client ownership, stable circuit naming, half-open lease bounds, 
 store errors, and side-effect ambiguity when outcome persistence fails.
 
 Separate fake-client and hosted CI evidence from live Redis integration evidence. The opt-in live
-tests check cache bytes, TTL, delete, connection shutdown, and OAuth transaction binding and
-single-use consumption against the configured Redis server. They do not establish failover,
-Sentinel/cluster, lease fencing under rollback, or circuit-breaker multi-worker behavior. Record
-which optional extras and combinations were installed and exercised, and keep credentials and URL
-values out of logs and artifacts.
+tests check cache bytes, TTL, delete, connection shutdown, lease exclusion and fencing order, and
+OAuth transaction binding and single-use consumption against the configured Redis server. They do
+not establish failover, Sentinel/cluster, lease fencing under rollback, or circuit-breaker
+multi-worker behavior. Record which optional extras and combinations were installed and exercised,
+and keep credentials and URL values out of logs and artifacts.

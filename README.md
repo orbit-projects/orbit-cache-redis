@@ -206,8 +206,9 @@ The package-specific guides cover [architecture](docs/architecture/overview.md),
 ## Development
 
 Unit tests use a fake async Redis client to cover deterministic request and failure behavior. The
-suite also includes live Redis checks for cache operations and OAuth transaction storage. Set
-`ORBIT_REDIS_URL` and `ORBIT_TEST_REDIS_URL` to disposable Redis databases before running them:
+suite also includes live Redis checks for cache operations, distributed leases, and OAuth
+transaction storage. Set `ORBIT_REDIS_URL` and `ORBIT_TEST_REDIS_URL` to disposable Redis databases
+before running them:
 
 ```bash
 python -m pip install -e '.[dev]'
@@ -218,8 +219,9 @@ mypy
 
 The lock and OAuth adapter modules are skipped when their optional capability packages are absent.
 Install the corresponding optional dependencies in the development environment to include those
-contract tests. OAuth transaction-store integration requires `ORBIT_TEST_REDIS_URL` and exercises a
-real Redis server; the OAuth provider and ID-token verifier remain application-supplied boundaries.
+contract tests. Lock and OAuth transaction-store integration require `ORBIT_TEST_REDIS_URL` and
+exercise a real Redis server; the OAuth provider and ID-token verifier remain application-supplied
+boundaries.
 
 Licensed under Apache-2.0.
 
