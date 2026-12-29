@@ -6,9 +6,9 @@ Core; the optional `RedisCachePlugin` integrates the adapter with Core's applica
 
 ## Installation
 
-This package is not currently distributed. Once a supported distribution is available, install
-`orbit-cache-redis` with the optional `[core]`, `[lock]`, `[oauth2]`, or `[resilience]` extra only
-when the corresponding integration is needed.
+Install the base adapter from the package sources configured for your application. Add the
+`[core]`, `[lock]`, `[oauth2]`, or `[resilience]` extra only when the corresponding integration is
+needed.
 
 The adapter currently supports Python 3.11–3.14 and is alpha; its public API is not stable.
 
