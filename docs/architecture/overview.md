@@ -21,9 +21,9 @@ The following dependency declarations come from the checked-in manifests. Option
 
 Declared dependencies do not mean that optional providers or services are bundled with this package.
 
-## Implementation layout
+## Implementation modules
 
-Representative implementation files in this checkout:
+The implementation is organized into these modules:
 
 - `src/orbit_cache_redis/__init__.py`
 - `src/orbit_cache_redis/cache.py`

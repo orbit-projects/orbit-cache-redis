@@ -16,23 +16,11 @@ Use the package README's constructor and deployment examples. Store credentials 
 The direct `RedisCache` API works without Core. `RedisCachePlugin` adds Core-owned resource
 registration and shutdown behavior and is available through the `core` extra.
 
-## Installation
+## Distribution
 
-Install the capability and adapter for direct use. Add the optional Core extra only when using the
-lifecycle plugin:
-
-```bash
-python -m pip install orbit-cache orbit-cache-redis
-# Add the Core lifecycle plugin only when using it:
-python -m pip install 'orbit-cache-redis[core]'
-```
-
-OAuth2 transaction persistence is a separate optional integration. Install `orbit-auth-oauth2` and the
-Redis extra only in applications that use that capability:
-
-```bash
-python -m pip install 'orbit-cache-redis[oauth2]'
-```
+This package is not currently distributed. When distribution is available, install the base adapter
+for direct cache use and add the `[core]`, `[lock]`, `[oauth2]`, or `[resilience]` extra only for the
+integration the application uses.
 
 The adapter currently supports Python 3.11–3.14 and is alpha; its public API is not stable.
 
