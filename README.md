@@ -6,26 +6,9 @@ Core; the optional `RedisCachePlugin` integrates the adapter with Core's applica
 
 ## Installation
 
-From the Orbit workspace root, install the capability and Redis adapter for direct use:
-
-```bash
-python -m pip install -e ./orbit-cache -e ./orbit-cache-redis
-```
-
-For Core lifecycle management, install the optional extra:
-
-```bash
-python -m pip install -e ./orbit-core -e ./orbit-cache -e './orbit-cache-redis[core]'
-```
-
-OAuth2 transaction persistence is a separate optional integration. Install `orbit-auth-oauth2` and the
-Redis extra only in applications that use that capability:
-
-```bash
-python -m pip install \
-  -e ./orbit-core -e ./orbit-auth -e ./orbit-auth-oauth2 \
-  -e ./orbit-cache -e './orbit-cache-redis[oauth2]'
-```
+This package is not currently distributed. Once a supported distribution is available, install
+`orbit-cache-redis` with the optional `[core]`, `[lock]`, `[oauth2]`, or `[resilience]` extra only
+when the corresponding integration is needed.
 
 The adapter currently supports Python 3.11–3.14 and is alpha; its public API is not stable.
 
@@ -212,8 +195,9 @@ implementation, securely generate and retain the opaque browser session binding,
 ID tokens with a trusted verifier. Use TLS (`rediss://`), Redis ACLs restricted to the required key
 namespace and commands, network isolation, monitored capacity, and an appropriate backup and
 encryption-at-rest policy. Redis persistence and backups can retain sensitive authorization
-transactions; scope access and retention accordingly. The package does not include a Redis server
-integration test, provider adapter, OIDC verifier, or production deployment configuration.
+transactions; scope access and retention accordingly. The package includes an opt-in Redis server
+integration test for the transaction store. It does not include a provider adapter, OIDC verifier,
+or production deployment configuration.
 
 ## Documentation
 
@@ -221,9 +205,9 @@ The package-specific guides cover [architecture](docs/architecture/overview.md),
 
 ## Development
 
-The adapter tests use a fake async Redis client and do not require a Redis server. To include the
-live cache integration check, set `ORBIT_REDIS_URL` to a disposable Redis database before running
-the suite:
+Unit tests use a fake async Redis client to cover deterministic request and failure behavior. The
+suite also includes live Redis checks for cache operations and OAuth transaction storage. Set
+`ORBIT_REDIS_URL` and `ORBIT_TEST_REDIS_URL` to disposable Redis databases before running them:
 
 ```bash
 python -m pip install -e '.[dev]'
@@ -232,7 +216,10 @@ ruff check .
 mypy
 ```
 
-The lock and OAuth adapter tests are skipped when their separate capability packages are absent. To include them from a workspace checkout, install the sibling packages `orbit-lock`, `orbit-auth`, and `orbit-auth-oauth2`, then install this package with `[lock,oauth2,dev]`. They use fakes and do not require a live Redis server.
+The lock and OAuth adapter modules are skipped when their optional capability packages are absent.
+Install the corresponding optional dependencies in the development environment to include those
+contract tests. OAuth transaction-store integration requires `ORBIT_TEST_REDIS_URL` and exercises a
+real Redis server; the OAuth provider and ID-token verifier remain application-supplied boundaries.
 
 Licensed under Apache-2.0.
 

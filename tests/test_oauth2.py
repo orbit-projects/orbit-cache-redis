@@ -18,8 +18,10 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import time
 from urllib.parse import urlencode
+from uuid import uuid4
 
 import pytest
 
@@ -270,6 +272,41 @@ async def test_oauth_flow_uses_redis_as_its_browser_bound_transaction_store() ->
     assert provider.exchange is not None
     assert provider.exchange[0] == "authorization-code"
     assert provider.exchange[2] is not None
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(
+    not os.environ.get("ORBIT_TEST_REDIS_URL"), reason="ORBIT_TEST_REDIS_URL is not set"
+)
+async def test_live_redis_oauth_transaction_is_browser_bound_and_single_use() -> None:
+    """Exercise the real Redis SET NX and Lua consume path on an isolated key prefix."""
+    from secrets import token_urlsafe
+
+    state = token_urlsafe(32)
+    assert len(state) == 43
+    expected_binding = hashlib.sha256(token_urlsafe(32).encode("ascii")).digest()
+    other_binding = hashlib.sha256(token_urlsafe(32).encode("ascii")).digest()
+    key = hashlib.sha256(state.encode("ascii")).digest()
+    prefix = f"orbit:oauth2:test:{uuid4().hex}"
+    transaction = make_transaction(state=state)
+    transaction = transaction.model_copy(update={"session_binding_hash": expected_binding})
+    store = RedisOAuthTransactionStore.from_url(
+        os.environ["ORBIT_TEST_REDIS_URL"], prefix=prefix
+    )
+    try:
+        await store.put(key, transaction, ttl=30)
+        assert await store.take(key, session_binding_hash=other_binding) is None
+        first, second = await asyncio.gather(
+            store.take(key, session_binding_hash=expected_binding),
+            store.take(key, session_binding_hash=expected_binding),
+        )
+        consumed = [result for result in (first, second) if result is not None]
+        assert len(consumed) == 1
+        assert consumed[0].state == state
+        assert consumed[0].session_binding_hash == expected_binding
+        assert await store.take(key, session_binding_hash=expected_binding) is None
+    finally:
+        await store.aclose()
 
 
 def test_from_config_uses_binary_redis_client_and_redacts_configuration_errors(

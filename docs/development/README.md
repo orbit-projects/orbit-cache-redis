@@ -18,12 +18,13 @@ pip-audit --skip-editable --progress-spinner off
 
 Optional SDKs and live-service tests are described by the package README. Do not run an opt-in live test against a shared or production service unless its own documentation explicitly supports that use.
 
-The default test suite skips the Redis lock and OAuth adapter modules when their separate capability packages are not installed. To run those tests from a source checkout, install the sibling packages first (for example, `python -m pip install -e ../orbit-lock -e ../orbit-auth -e ../orbit-auth-oauth2`) and install this package with the matching `[lock]` and `[oauth2]` extras. These modules use fakes and do not require a live Redis service.
+The default test suite skips the Redis lock and OAuth adapter modules when their separate capability packages are not installed. Add the optional capability dependencies to the development environment to include those modules. The OAuth transaction-store tests include deterministic fake-client cases and an opt-in real Redis server integration enabled by `ORBIT_TEST_REDIS_URL`.
 
 ## Contribution expectations
 
-Unit tests use fake clients for Redis operations. They do not establish behavior against a live
-Redis service, its network failure modes, or production deployment configuration.
+Unit tests use fake clients for deterministic Redis operation and failure cases. The opt-in live
+Redis checks exercise actual commands and Lua scripts, but do not establish behavior under network
+failure, failover, or production deployment configuration.
 
 Add focused regression coverage for behavior changes. Update the README and relevant guide when a contract, configuration option, security property, lifecycle rule, or operational assumption changes. Report the exact versions and services exercised; local checks do not imply hosted CI or release validation.
 
@@ -50,7 +51,8 @@ check borrowed-client ownership, stable circuit naming, half-open lease bounds, 
 store errors, and side-effect ambiguity when outcome persistence fails.
 
 Separate fake-client and hosted CI evidence from live Redis integration evidence. The opt-in live
-test should name Redis version/topology and check bytes, TTL, delete, and connection shutdown; it
-does not establish failover, Sentinel/cluster, lease fencing under rollback, or circuit-breaker
-multi-worker behavior. Record which optional extras and combinations were installed and exercised,
-and keep credentials and URL values out of logs and artifacts.
+tests check cache bytes, TTL, delete, connection shutdown, and OAuth transaction binding and
+single-use consumption against the configured Redis server. They do not establish failover,
+Sentinel/cluster, lease fencing under rollback, or circuit-breaker multi-worker behavior. Record
+which optional extras and combinations were installed and exercised, and keep credentials and URL
+values out of logs and artifacts.
