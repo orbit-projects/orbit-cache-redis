@@ -6,35 +6,6 @@
 The direct cache API depends on `orbit-cache` and redis-py, not Core. `RedisCachePlugin` is a
 separate optional Core lifecycle integration installed through the `core` extra.
 
-## Declared dependencies
-
-The following dependency declarations come from the checked-in manifests. Optional groups and development dependencies are called out separately.
-
-### `pyproject.toml`
-- `orbit-cache>=0.1.0a1,<0.2`
-- `redis>=5,<9`
-- Optional `core` extra: `orbit-core>=0.1.0a1,<0.2` for `RedisCachePlugin`.
-- Optional `oauth2` group: `orbit-auth-oauth2>=0.1.0a1,<0.2`.
-- Optional `lock` group: `orbit-lock>=0.1.0a1,<0.2`.
-- Optional `resilience` group: `orbit-resilience>=0.1.0a1,<0.2` for Redis-backed shared circuit state.
-- Development dependencies: Core for lifecycle tests, plus pytest, pytest-asyncio, Ruff, and mypy.
-
-Declared dependencies do not mean that optional providers or services are bundled with this package.
-
-## Implementation modules
-
-The implementation is organized into these modules:
-
-- `src/orbit_cache_redis/__init__.py`
-- `src/orbit_cache_redis/cache.py`
-- `src/orbit_cache_redis/config.py`
-- `src/orbit_cache_redis/lock.py`
-- `src/orbit_cache_redis/resilience.py`
-- `src/orbit_cache_redis/oauth2.py`
-- `src/orbit_cache_redis/plugin.py`
-
-## Public contract and scope
-
 ## Failure and deployment behavior
 
 Redis client setup errors become `CacheConfigurationError`; operation failures become
